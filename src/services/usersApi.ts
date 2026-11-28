@@ -1,87 +1,73 @@
-import { baseApi } from "./api";
-import { buildQueryString } from "./queryBuilder";
-
-import type {
-  QueryParams,
-  PaginatedResponse,
-} from "./queryTypes";
+import { baseApi } from "@/services/api";
 
 export interface User {
   id: number;
   firstName: string;
   lastName: string;
+  maidenName: string;
+  age: number;
+  gender: string;
   email: string;
-  phone?: string;
-  role: "admin" | "user" | "manager";
-  status: "active" | "inactive" | "blocked";
-  createdAt?: string;
+  phone: string;
+  username: string;
+  image: string;
+  birthDate: string;
+  role: string;
+  address: {
+    address: string;
+    city: string;
+    state: string;
+    country: string;
+  };
+  company: {
+    name: string;
+    title: string;
+    department: string;
+  };
 }
 
-type UserSortFields =
-  | "firstName"
-  | "lastName"
-  | "email"
-  | "createdAt";
+export interface UsersResponse {
+  users: User[];
+  total: number;
+  skip: number;
+  limit: number;
+}
 
-export type UserQuery = QueryParams<UserSortFields>;
+export interface UsersQueryParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+}
 
 export const usersApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getUsers: builder.query<
-      PaginatedResponse<User>,
-      UserQuery
-    >({
-      query: (params) => `users?${buildQueryString(params)}`,
-      providesTags: (result) =>
-        result
-          ? [
-              ...result.data.map(({ id }) => ({
-                type: "User" as const,
-                id,
-              })),
-              { type: "User" as const, id: "LIST" },
-            ]
-          : [{ type: "User", id: "LIST" }],
+    getUsers: builder.query<UsersResponse, UsersQueryParams>({
+      query: ({ page = 1, limit = 10, search = "" }) => {
+        const skip = (page - 1) * limit;
+
+        const params = new URLSearchParams({
+          limit: String(limit),
+          skip: String(skip),
+        });
+
+        if (search.trim()) {
+          params.set("q", search.trim());
+
+          return `users/search?${params.toString()}`;
+        }
+
+        return `users?${params.toString()}`;
+      },
     }),
 
     getUserById: builder.query<User, number>({
       query: (id) => `users/${id}`,
-      providesTags: (_result, _error, id) => [
-        { type: "User", id },
-      ],
-    }),
-
-    updateUser: builder.mutation<
-      User,
-      { id: number; body: Partial<User> }
-    >({
-      query: ({ id, body }) => ({
-        url: `users/${id}`,
-        method: "PATCH",
-        body,
-      }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: "User", id },
-        { type: "User", id: "LIST" },
-      ],
-    }),
-
-    deleteUser: builder.mutation<void, number>({
-      query: (id) => ({
-        url: `users/${id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: (_result, _error, id) => [
-        { type: "User", id },
-        { type: "User", id: "LIST" },
-      ],
     }),
   }),
+  overrideExisting: false,
 });
 
 export const {
   useGetUsersQuery,
   useGetUserByIdQuery,
-  useUpdateUserMutation,
-  useDeleteUserMutation,
 } = usersApi;

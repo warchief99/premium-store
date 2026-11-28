@@ -104,6 +104,12 @@ export default function Footer() {
               <Link href="/cart" style={{ textDecoration: "none", color: "inherit" }}>
                 {common("cart")}
               </Link>
+              <Link href="/terms" style={{ textDecoration: "none", color: "inherit" }}>
+                {common("terms")}
+              </Link> 
+              <Link href="/privacy" style={{ textDecoration: "none", color: "inherit" }}>
+                {common("privacy")}
+              </Link>
             </Stack>
           </Grid>
         </Grid>

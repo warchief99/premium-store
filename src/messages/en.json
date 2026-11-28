@@ -23,7 +23,9 @@
     "delete": "Delete",
     "back": "Back",
     "darkMode": "Dark Mode",
-    "lightMode": "Light Mode"
+    "lightMode": "Light Mode",
+    "terms": "Terms and Conditions",
+    "privacy": "Privacy Policy"
   },
   "HomePage": {
     "title": "Welcome to our store",
@@ -174,6 +176,408 @@
     "categories": "Categories Management",
     "orders": "Orders Management",
     "users": "Users Management",
-    "settings": "Settings"
+    "settings": "Settings",
+    "panel": "Admin Panel",
+    "menu": "MAIN MENU",
+    "dashboard": "Dashboard",
+    "adminName": "System Admin",
+    "administrator": "Administrator"
+
+  },
+  "dashboardPage": {
+    "title": "Dashboard",
+    "description": "Overview of the NOVA store",
+    "totalUsers": "Users",
+    "totalProducts": "Products",
+    "totalSales": "Total Sales",
+    "totalOrders": "Orders",
+    "vsLastMonth": "compared to last month",
+    "salesStatus": "Sales Overview",
+    "salesChartDescription": "Illustrative sales chart for recent months",
+    "recentActivities": "Recent Activities",
+    "newOrder": "New Order",
+    "newOrderDescription": "Order #{orderId} was placed",
+    "newUser": "New User Registration",
+    "newUserDescription": "A new user joined the store",
+    "productUpdated": "Product Updated",
+    "productUpdatedDescription": "A product's information was updated",
+    "minutesAgo": "{value} minutes ago",
+    "hoursAgo": "{value} hours ago",
+    "managementStatus": "Admin Panel Status",
+    "apiDescription": "Users and products are fetched from DummyJSON.",
+    "apiConnected": "API Connected",
+    "months": {
+      "farvardin": "Mar",
+      "khordad": "May",
+      "mordad": "Jul",
+      "mehr": "Sep",
+      "azar": "Nov",
+      "esfand": "Feb"
+    }
+  },
+  "table":{
+    "rowsPerPage": "Rows per page",
+    "of": "of",
+    "to":"to",
+    "more":"More"
+  },
+  "AdminUsers": {
+    "title": "User Management",
+    "description": "View and manage your store users",
+    "refresh": "Refresh",
+    "totalUsers": "Total Users",
+    "usersList": "Users List",
+    "usersListDescription": "Registered users in your system",
+    "searchPlaceholder": "Search name or email...",
+    "user": "User",
+    "email": "Email",
+    "phone": "Phone",
+    "company": "Company",
+    "role": "Role",
+    "customer": "Customer",
+    "retry": "Retry",
+    "loadError": "Failed to load users.",
+    "noUsers": "No users found",
+    "noUsersDescription": "Try changing your search.",
+   
+    "id":"id"
+  },
+ "productsPage": {
+    "title": "Product Management",
+    "description": "View and manage store products",
+    "totalProducts": "Total Products",
+    "searchPlaceholder": "Search products...",
+    "addProduct": "Add Product",
+    "product": "Product",
+    "productName": "Product Name",
+    "category": "Category",
+    "price": "Price",
+    "rating": "Rating",
+    "stock": "Stock",
+    "available": "In Stock",
+    "outOfStock": "Out of Stock",
+    "editProduct": "Edit Product",
+    "deleteProduct": "Delete Product",
+    "noProducts": "No products found",
+    "apiNotice": "Adding and editing are not supported by the demo API",
+    "id":"id",
+    "number":"Number",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "loadError": "Failed to load Products."
+  },
+   
+  "ordersPage": {
+    "title": "Order Management",
+    "description": "View and track customer orders",
+    "totalOrders": "Total Orders",
+    "searchPlaceholder": "Search orders or customers...",
+    "orderNumber": "Order Number",
+    "customer": "Customer",
+    "date": "Date",
+    "items": "Items",
+    "total": "Total",
+    "status": "Status",
+    "allStatuses": "All Statuses",
+    "pending": "Waiting for payment",
+    "processing": "Processing",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "viewOrder": "View Order",
+    "noOrders": "No orders found",
+    "error":"There's no order with this status",
+    "numOrders":"Number of orders",
+    "showOrders":"Show all orders"
+  },
+  "settingsPage": {
+    "title": "Store Settings",
+    "description": "Manage store information and general settings",
+    "general": "General Information",
+    "storeName": "Store Name",
+    "email": "Store Email",
+    "phone": "Phone Number",
+    "address": "Address",
+    "emailNotifications": "Email Notifications",
+    "emailNotificationsDescription": "Receive notifications by email",
+    "orderNotifications": "Order Notifications",
+    "orderNotificationsDescription": "Get notified when a new order is placed",
+    "maintenance": "Maintenance Mode",
+    "maintenanceDescription": "Enable store maintenance mode",
+    "save": "Save Settings",
+    "generalDescription": "Manage your store's basic information.",
+    "notifications": "Notifications",
+    "notificationsDescription": "Configure how store notifications are received",
+    "storeStatus": "Store Status",
+    "storeStatusDescription": "Control public store availability",
+    "maintenanceNotice": "This option currently changes only the user interface and does not affect actual user access.",
+    "saved": "Settings were updated in the interface. Connect an API to save them permanently."      
+  },
+
+  "profilePage": {
+    "customerName": "Hamid Keymasi Salkhori",
+    "phoneNumber": "09199881797",
+    "digitalGold": "Digital Gold & Silver",
+    "wallet": "Wallet",
+    "digicoin": "Digicoin",
+    "rial": "Rial",
+    "coinUnit": "Points",
+    "buyAndSell": "Buy & Sell",
+    "increaseBalance": "Add Balance",
+    "viewMissions": "View Missions",
+    "activityTitle": "Activity Summary",
+    "activityDescription": "Overview of your account and activities",
+    "myOrders": "My Orders",
+    "processingOrders": "Processing Orders",
+    "processingDescription": "Orders that have not been delivered yet",
+    "viewAll": "View All",
+    "sampleOrder": "Sample Order",
+    "sampleOrderDescription": "Sample order information",
+    "processing": "Processing",
+    "emptyLists": "You haven't added any products to your lists yet.",
+    "emptyComments": "You haven't posted any reviews yet.",
+    "emptyGiftCards": "There are no gift cards to display.",
+    "unreadMessages": "5 messages",
+    "emptyMessages": "There are no messages to display.",
+    "emptyRecentlyViewed": "You haven't viewed any products yet.",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "email": "Email",
+    "save": "Save Changes",
+    "saved": "Changes saved successfully.",
+    "logout": "Log Out",
+    "menu": {
+      "activity": "Activity Summary",
+      "orders": "Orders",
+      "lists": "My Lists",
+      "comments": "Reviews & Questions",
+      "addresses": "Addresses",
+      "giftCards": "Gift Cards",
+      "messages": "Messages",
+      "recentlyViewed": "Recently Viewed",
+      "accountInfo": "Account Information"
+    },
+    "listsPage": {
+      "title": "My Lists",
+      "description": "Save your favorite products in different lists",
+      "createList": "Create a new list",
+      "newListPrompt": "Enter a name for the new list",
+      "productCount": "{count} items",
+      "emptyTitle": "This list is empty",
+      "emptyDescription": "You can add your favorite products to this list.",
+      "addToCart": "Add to cart",
+      "remove": "Remove from list"
+    },
+    "addressDescription": "Manage the delivery addresses for your orders.",
+    "addAddress": "Add New Address",
+    "addFirstAddress": "Add Your First Address",
+    "editAddress": "Edit Address",
+    "deleteAddress": "Delete Address",
+    "defaultAddress": "Default Address",
+    "setDefault": "Set as Default",
+    "emptyAddresses": "You haven't added an address yet.",
+    "emptyAddressesDescription": "Add an address before placing an order.",
+    "saveAddress": "Save Address",
+    "cancel": "Cancel",
+    "addressForm": {
+      "recipient": "Recipient Name",
+      "phone": "Mobile Number",
+      "province": "Province",
+      "city": "City",
+      "postalCode": "Postal Code",
+      "fullAddress": "Full Address",
+      "makeDefault": "Set this as the default address",
+      "requiredError": "Please fill in all required fields.",
+      "phoneError": "The mobile number must contain 11 digits and start with 09.",
+      "postalCodeError": "The postal code must contain 10 digits."
+    },
+    "commentsPage": {
+      "description": "Manage your product reviews and questions.",
+      "totalReviews": "Total Reviews",
+      "approvedReviews": "Approved Reviews",
+      "totalQuestions": "Total Questions",
+      "myReviews": "My Reviews",
+      "myQuestions": "My Questions",
+      "noReviews": "You haven't submitted any reviews yet.",
+      "noQuestions": "You haven't submitted any questions yet.",
+      "questionsTitle": "Submitted Questions",
+      "addQuestion": "Ask a Question",
+      "questionLabel": "Your Question",
+      "answerLabel": "Store Answer",
+      "editReview": "Edit Review",
+      "rating": "Your Rating",
+      "reviewText": "Review Text",
+      "editNotice": "Your edited review will be submitted for review again.",
+      "questionText": "Write your question",
+      "questionNotice": "Your question will be submitted for review.",
+      "submitQuestion": "Submit Question",
+      "reviewUpdated": "Your review has been updated and resubmitted.",
+      "questionAdded": "Your question has been submitted successfully.",
+      "sampleNewProduct": "Sample Product",
+      "edit": "Edit",
+      "delete": "Delete",
+      "status": {
+        "approved": "Approved",
+        "pending": "Pending Review",
+        "rejected": "Rejected"
+      },
+      "questionStatus": {
+        "answered": "Answered",
+        "pending": "Pending"
+      }
+    },
+
+
+    "ordersPage": {
+      "title": "My Orders",
+      "description": "View and track your orders",
+      "orderNumber": "Order number",
+      "orderDate": "Order date",
+      "total": "Total",
+      "details": "Order details",
+      "emptyTitle": "No orders in this section",
+      "rial":"Rial",
+      "emptyDescription": "Your orders will appear here.",
+      "filters": {
+        "all": "All orders",
+        "processing": "Processing",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "status": {
+        "processing": "Processing",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      }
+    },
+    "giftCardsPage": {
+      "title": "Gift Cards",
+      "description": "Manage your gift cards and check their balance",
+      "addCard": "Add gift card",
+      "cardLabel": "NOVA Gift Card",
+      "initialAmount": "Initial amount",
+      "remainingBalance": "Remaining balance",
+      "cardCode": "Gift card code",
+      "submit": "Add card",
+      "cancel": "Cancel",
+      "rial":"Rial"
+    },
+    "messagesPage": {
+      "title": "My Messages",
+      "description": "Messages and account notifications",
+      "unreadCount": "{count} unread messages",
+      "unread": "Unread",
+      "markRead": "Mark as read"
+    },
+    "recentlyViewedPage": {
+      "title": "Recently Viewed",
+      "description": "Products you have recently viewed",
+      "emptyTitle": "You haven't viewed any products yet",
+      "emptyDescription": "Products you view will appear here.",
+      "addToCart": "Add to cart",
+      "remove": "Remove from recently viewed"
+    },
+    "accountPage": {
+      "title": "Account Information",
+      "description": "View and edit your personal information",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Mobile number",
+      "email": "Email",
+      "nationalCode": "National ID",
+      "saveChanges": "Save changes",
+      "saved": "Your information has been saved"
+    }
+  },
+"loginPage": {
+    "title": "Login | Sign Up",
+    "description": "Enter your mobile number or email to log in or create an account.",
+    "identifierLabel": "Mobile number or email",
+    "identifierPlaceholder": "e.g. 09123456789",
+    "invalidIdentifier": "Please enter a valid mobile number or email address.",
+    "continue": "Continue",
+    "loading": "Please wait...",
+    "sendOtpError": "Failed to send the verification code.",
+    "otpTitle": "Enter verification code",
+    "otpDescription": "A verification code has been sent to the following mobile number or email.",
+    "otpLabel": "6-digit verification code",
+    "invalidOtp": "The verification code must contain 6 digits.",
+    "verify": "Verify and Login",
+    "verifyOtpError": "The verification code is incorrect or has expired.",
+    "noCode": "Didn't receive the code?",
+    "resend": "Resend code",
+    "resendCountdown": "Resend in {seconds} seconds",
+    "editIdentifier": "Edit mobile number or email",
+    "changeIdentifier": "Change mobile number or email",
+    "termsPrefix": "By continuing, you agree to our",
+    "terms": "Terms and Conditions",
+    "and": "and",
+    "privacy": "Privacy Policy",
+    "termsSuffix": ".",
+    "footer": "© All rights reserved by NOVA Store."
+  },
+  "termsPage": {
+    "title": "Terms and Conditions",
+    "back": "Back to Login",
+    "intro": "By using the NOVA online store, you acknowledge that you have read and accepted the following terms. Please review them carefully before placing an order.",
+    "lastUpdated": "Last updated: November 2026",
+    "sections": {
+      "account": {
+        "title": "User Account",
+        "content": "Users are responsible for keeping their account information secure and providing accurate, up-to-date details. Activities performed through an account are the responsibility of its owner."
+      },
+      "orders": {
+        "title": "Orders",
+        "content": "An order represents a purchase request. It becomes final after review and confirmation by the store. Product availability and prices may change before final confirmation."
+      },
+      "payment": {
+        "title": "Payment",
+        "content": "Orders must be paid using the payment methods available in the store. Placing an order alone does not mean that payment has been completed."
+      },
+      "delivery": {
+        "title": "Shipping and Delivery",
+        "content": "Delivery time depends on the destination, shipping method, and operational conditions. Estimated delivery times may change in certain circumstances."
+      },
+      "returns": {
+        "title": "Cancellation and Returns",
+        "content": "Cancellation and return requests are reviewed according to applicable laws and the store's published procedures. Product condition and request timing may affect the outcome."
+      },
+      "responsibility": {
+        "title": "User Responsibilities",
+        "content": "Users must not use the store for unlawful activities, provide false information, or interfere with the website's operation."
+      }
+    }
+  },
+  "privacyPage": {
+    "title": "Privacy Policy",
+    "back": "Back to Login",
+    "intro": "At NOVA, user privacy matters. This page explains what information may be collected and how it is used.",
+    "lastUpdated": "Last updated: November 2026",
+    "sections": {
+      "collected": {
+        "title": "Information We Collect",
+        "content": "Information such as your mobile number, email, name, delivery address, and order details may be collected to provide store services."
+      },
+      "usage": {
+        "title": "How We Use Information",
+        "content": "User information is used to create and manage accounts, process orders, deliver products, provide support, and improve our services."
+      },
+      "security": {
+        "title": "Information Security",
+        "content": "We use reasonable technical and organizational measures to help protect user information against unauthorized access or use."
+      },
+      "sharing": {
+        "title": "Sharing Information",
+        "content": "Information may be shared as necessary with payment, delivery, and support providers to complete services, or disclosed when required by law."
+      },
+      "cookies": {
+        "title": "Cookies and Similar Technologies",
+        "content": "We may use cookies or similar technologies to maintain user sessions, remember preferences, and improve the website experience."
+      },
+      "rights": {
+        "title": "User Rights",
+        "content": "Users may contact the store's support channels to request corrections to account information or make requests concerning their personal data."
+      }
+    }
   }
+
 }

@@ -276,9 +276,6 @@ export default function ProductCard({ product }: Props) {
         {/* Price and cart */}
         <Stack
           direction="row"
-          alignItems="flex-end"
-          justifyContent="space-between"
-          spacing={1}
           sx={{
             gap:1,
             alignItems:"flex-end",
