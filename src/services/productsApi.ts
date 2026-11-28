@@ -30,11 +30,11 @@ export interface Product {
 }
 
 export type ProductSortFields =
+  | "id"
   | "title"
   | "price"
   | "rating"
   | "stock";
-
 export interface ProductsQueryParams
   extends QueryParams<ProductSortFields> {
   category?: string;

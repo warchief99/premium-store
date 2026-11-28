@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useThemeMode } from "@/providers/ThemeModeProvider";
+
 import {
   Box,
   Container,
@@ -27,8 +27,6 @@ import {
   StorefrontOutlined,
   SupportAgentOutlined,
   CloseRounded,
-  DarkModeOutlined,
-  LightModeOutlined,
 } from "@mui/icons-material";
 
 import { useAppSelector } from "@/store/hooks";
@@ -38,16 +36,13 @@ import ThemeSwitcher from "@/components/common/ThemeSwitcher";
 export default function Header() {
   const locale = useLocale();
   const router = useRouter();
-  const { mode, toggleMode } = useThemeMode();
+
   const isFa = locale === "fa";
 
   const [search, setSearch] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] =
-    useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const cartItems = useAppSelector(
-    (state) => state.cart.items
-  );
+  const cartItems = useAppSelector((state) => state.cart.items);
 
   const cartCount = cartItems.reduce(
     (total, item) => total + item.quantity,
@@ -62,8 +57,6 @@ export default function Header() {
     offers: isFa ? "شگفت‌انگیزها" : "Special offers",
     sell: isFa ? "در فروشگاه ما بفروشید" : "Sell with us",
     support: isFa ? "سوالی دارید؟" : "Need help?",
-    allProducts: isFa ? "همه محصولات" : "All products",
-    home: isFa ? "خانه" : "Home",
   };
 
   const handleSearch = (event: FormEvent) => {
@@ -76,9 +69,7 @@ export default function Header() {
       return;
     }
 
-    router.push(
-      `/products?search=${encodeURIComponent(value)}`
-    );
+    router.push(`/products?search=${encodeURIComponent(value)}`);
   };
 
   const navItems = [
@@ -99,6 +90,46 @@ export default function Header() {
     },
   ];
 
+  const searchBox = (
+    <Paper
+      component="form"
+      onSubmit={handleSearch}
+      elevation={0}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        width: "100%",
+        maxWidth: { md: 650 },
+        px: 1.5,
+        py: 0.35,
+        bgcolor: "action.hover",
+        borderRadius: { xs: 2.5, md: 2 },
+        border: "1px solid transparent",
+        transition: "all .2s",
+        "&:focus-within": {
+          bgcolor: "background.paper",
+          borderColor: "#EF4056",
+        },
+      }}
+    >
+      <IconButton type="submit" size="small" aria-label="Search">
+        <SearchRounded color="action" />
+      </IconButton>
+
+      <InputBase
+        fullWidth
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder={text.search}
+        sx={{
+          fontSize: 13,
+          px: 1,
+          py: 0.7,
+        }}
+      />
+    </Paper>
+  );
+
   return (
     <Box
       component="header"
@@ -111,50 +142,44 @@ export default function Header() {
         borderColor: "divider",
       }}
     >
-      {/* Top announcement */}
+      {/* Announcement - desktop */}
       <Box
         sx={{
+          display: { xs: "none", md: "block" },
           bgcolor: "#EF4056",
           color: "#fff",
           py: 0.8,
           textAlign: "center",
         }}
       >
-        <Typography
-          variant="caption"
-          sx={{ fontSize: 12,fontWeight:700 }}
-        >
+        <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
           {isFa
             ? "ارسال رایگان برای سفارش‌های ویژه"
             : "Free shipping on selected orders"}
         </Typography>
       </Box>
 
-      {/* Main header */}
       <Container maxWidth="xl">
+        {/* Main row */}
         <Stack
           direction="row"
-          spacing={{ xs: 1, md: 2 }}
+          spacing={{ xs: 0.5, sm: 1, md: 2 }}
           sx={{
-            py: { xs: 1.5, md: 2 },
-            alignItems:"center"
+            py: { xs: 1, md: 2 },
+            alignItems: "center",
+            minHeight: { xs: 58, md: 76 },
           }}
         >
-          {/* Mobile menu */}
+          {/* Mobile menu button */}
           <IconButton
-            onClick={() =>
-              setMobileMenuOpen((value) => !value)
-            }
+            onClick={() => setMobileMenuOpen((value) => !value)}
             sx={{
               display: { xs: "inline-flex", md: "none" },
+              color: "text.primary",
             }}
-            aria-label="Open menu"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           >
-            {mobileMenuOpen ? (
-              <CloseRounded />
-            ) : (
-              <MenuRounded />
-            )}
+            {mobileMenuOpen ? <CloseRounded /> : <MenuRounded />}
           </IconButton>
 
           {/* Logo */}
@@ -166,11 +191,12 @@ export default function Header() {
               alignItems: "center",
               flexShrink: 0,
               textDecoration: "none",
+              mr: { md: 2 },
             }}
           >
             <Typography
               sx={{
-                fontSize: { xs: 22, md: 28 },
+                fontSize: { xs: 23, md: 28 },
                 fontWeight: 900,
                 letterSpacing: "-1px",
                 color: "#EF4056",
@@ -180,57 +206,24 @@ export default function Header() {
             </Typography>
           </Box>
 
-          {/* Search */}
-          <Paper
-            component="form"
-            onSubmit={handleSearch}
-            elevation={0}
+          {/* Desktop search */}
+          <Box
             sx={{
-              display: "flex",
-              alignItems: "center",
+              display: { xs: "none", md: "flex" },
               flex: 1,
-              maxWidth: 650,
-              mx: { md: 3 },
-              px: 2,
-              py: 0.4,
-              bgcolor: "action.hover",
-              borderRadius: 2.5,
-              border: "1px solid transparent",
-              transition: "all .2s",
-              "&:focus-within": {
-                bgcolor: "background.paper",
-                borderColor: "#EF4056",
-              },
+              minWidth: 0,
             }}
           >
-            <IconButton
-              type="submit"
-              size="small"
-              aria-label="Search"
-            >
-              <SearchRounded color="action" />
-            </IconButton>
+            {searchBox}
+          </Box>
 
-            <InputBase
-              fullWidth
-              value={search}
-              onChange={(event) =>
-                setSearch(event.target.value)
-              }
-              placeholder={text.search}
-              sx={{
-                fontSize: 14,
-                px: 1,
-                py: 0.8,
-              }}
-            />
-          </Paper>
+          <Box sx={{ flex: 1, display: { xs: "block", md: "none" } }} />
 
-          {/* Account and cart */}
+          {/* Actions */}
           <Stack
             direction="row"
-            sx={{alignItems:"center"}}
-            spacing={{ xs: 0.5, md: 1.5 }}
+            spacing={{ xs: 0, sm: 0.5, md: 1 }}
+           sx={{alignItems:"center"}}
           >
             <ThemeSwitcher />
             <LanguageSwitcher />
@@ -272,23 +265,29 @@ export default function Header() {
                 borderRadius: 2,
               }}
             >
-              <Badge
-                badgeContent={cartCount}
-                color="error"
-                max={99}
-              >
+              <Badge badgeContent={cartCount} color="error" max={99}>
                 <ShoppingCartOutlined />
               </Badge>
             </IconButton>
           </Stack>
         </Stack>
 
+        {/* Mobile search */}
+        <Box
+          sx={{
+            display: { xs: "block", md: "none" },
+            pb: 1.2,
+          }}
+        >
+          {searchBox}
+        </Box>
+
         {/* Desktop navigation */}
         <Stack
           direction="row"
           spacing={3}
           sx={{
-            alignItems:"center",
+            alignItems: "center",
             display: { xs: "none", md: "flex" },
             minHeight: 44,
             pb: 1,
@@ -304,10 +303,7 @@ export default function Header() {
               sx={{
                 fontSize: 13,
                 fontWeight: index === 0 ? 800 : 600,
-                color:
-                  index === 0
-                    ? "text.primary"
-                    : "text.secondary",
+                color: index === 0 ? "text.primary" : "text.secondary",
                 px: 0,
                 minWidth: "auto",
                 "&:hover": {
@@ -327,10 +323,7 @@ export default function Header() {
             href="/products"
             color="inherit"
             startIcon={<StorefrontOutlined />}
-            sx={{
-              fontSize: 12,
-              color: "text.secondary",
-            }}
+            sx={{ fontSize: 12, color: "text.secondary" }}
           >
             {text.sell}
           </Button>
@@ -340,17 +333,14 @@ export default function Header() {
             href="/help"
             color="inherit"
             startIcon={<SupportAgentOutlined />}
-            sx={{
-              fontSize: 12,
-              color: "text.secondary",
-            }}
+            sx={{ fontSize: 12, color: "text.secondary" }}
           >
             {text.support}
           </Button>
         </Stack>
       </Container>
 
-      {/* Mobile navigation */}
+      {/* Mobile menu */}
       {mobileMenuOpen && (
         <Box
           sx={{
@@ -360,16 +350,14 @@ export default function Header() {
             bgcolor: "background.paper",
           }}
         >
-          <Container sx={{ py: 1.5 }}>
+          <Container sx={{ py: 1.2 }}>
             <Stack spacing={0.5}>
               {navItems.map((item) => (
                 <Button
                   key={item.label}
                   component={Link}
                   href={item.href}
-                  onClick={() =>
-                    setMobileMenuOpen(false)
-                  }
+                  onClick={() => setMobileMenuOpen(false)}
                   color="inherit"
                   startIcon={item.icon}
                   sx={{
@@ -385,9 +373,7 @@ export default function Header() {
               <Button
                 component={Link}
                 href="/login"
-                onClick={() =>
-                  setMobileMenuOpen(false)
-                }
+                onClick={() => setMobileMenuOpen(false)}
                 color="inherit"
                 startIcon={<PersonOutlineRounded />}
                 sx={{
@@ -397,6 +383,21 @@ export default function Header() {
                 }}
               >
                 {text.login}
+              </Button>
+
+              <Button
+                component={Link}
+                href="/help"
+                onClick={() => setMobileMenuOpen(false)}
+                color="inherit"
+                startIcon={<SupportAgentOutlined />}
+                sx={{
+                  justifyContent: "flex-start",
+                  py: 1.2,
+                  fontWeight: 700,
+                }}
+              >
+                {text.support}
               </Button>
             </Stack>
           </Container>

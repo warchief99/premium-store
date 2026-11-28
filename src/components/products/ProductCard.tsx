@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 
 import {
   Card,
@@ -18,14 +19,10 @@ import {
 import {
   FavoriteBorderRounded,
   FavoriteRounded,
-  ShoppingCartOutlined,
   StarRounded,
 } from "@mui/icons-material";
 
 import type { Product } from "@/services/productsApi";
-import { useAppDispatch } from "@/store/hooks";
-import { addToCart } from "@/store/features/cart/cartSlice";
-import { useTranslations, useLocale } from "next-intl";
 
 type Props = {
   product: Product;
@@ -33,114 +30,129 @@ type Props = {
 
 export default function ProductCard({ product }: Props) {
   const [favorite, setFavorite] = useState(false);
-  const dispatch = useAppDispatch();
-  const t =  useTranslations("ProductCard");
-  const locale = useLocale();
-  const formatPrice = (price: number) =>
-    new Intl.NumberFormat("fa-IR", {
-      maximumFractionDigits: 2,
-    }).format(price);
+  const [imageFailed, setImageFailed] = useState(false);
 
-  // Calculate original price using DummyJSON discount
+  const t = useTranslations("ProductCard");
+  const locale = useLocale();
+
+  const isFa = locale === "fa";
+  const direction = isFa ? "rtl" : "ltr";
+
+  const formatNumber = (value: number) =>
+    new Intl.NumberFormat(isFa ? "fa-IR" : "en-US", {
+      maximumFractionDigits: 2,
+    }).format(value);
+
   const discount = Math.round(product.discountPercentage ?? 0);
 
   const oldPrice =
-    discount > 0
+    discount > 0 && discount < 100
       ? product.price / (1 - discount / 100)
       : null;
 
   const reviewCount = product.reviews?.length ?? 0;
+  const image = product.thumbnail || product.images?.[0] || "";
 
-  const image =
-    product.thumbnail || product.images?.[0] || "";
-
-  const handleAddToCart = () => {
-    dispatch(addToCart(product));
-  };
+  const hasImage = Boolean(image) && !imageFailed;
 
   return (
     <Card
+      dir={direction}
       elevation={0}
       sx={{
         height: "100%",
         display: "flex",
         flexDirection: "column",
+        bgcolor: "background.paper",
         border: "1px solid",
         borderColor: "divider",
         borderRadius: 2,
-        bgcolor: "background.paper",
         overflow: "hidden",
-        transition:
-          "border-color 180ms ease, box-shadow 180ms ease",
+        transition: "all .25s ease",
 
         "&:hover": {
-          borderColor: "grey.400",
-          boxShadow: (theme) =>
-            theme.palette.mode === "dark"
-              ? "0 8px 24px rgba(0,0,0,0.2)"
-              : "0 8px 24px rgba(0,0,0,0.06)",
+          borderColor: "rgba(239,64,86,0.35)",
+          boxShadow: "0 10px 28px rgba(0,0,0,0.07)",
+          transform: { md: "translateY(-4px)" },
 
           "& .product-image": {
-            transform: "scale(1.045)",
+            transform: "scale(1.06)",
           },
         },
       }}
     >
-      {/* Product image */}
+      {/* Product Image */}
       <Box
-        component={Link}
-        href={`/products/${product.id}`}
         sx={{
           position: "relative",
           width: "100%",
           aspectRatio: "1 / 1",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          bgcolor: "background.paper",
           overflow: "hidden",
-          p: 2,
+          bgcolor: (theme) =>
+            theme.palette.mode === "dark" ? "#252932" : "#F5F0E8",
+          backgroundImage: (theme) =>
+            theme.palette.mode === "dark"
+              ? "linear-gradient(145deg, #292E38, #20242C)"
+              : "linear-gradient(145deg, #FAF7F1, #F0EBE2)",
         }}
       >
-        {image ? (
-          <Box
-            component="img"
-            className="product-image"
-            src={image}
-            alt={product.title}
-            loading="lazy"
-            sx={{
-              width: "100%",
-              height: "100%",
-              objectFit: "contain",
-              transition: "transform 250ms ease",
-            }}
-          />
-        ) : (
-          <ShoppingCartOutlined
-            sx={{
-              fontSize: 65,
-              color: "text.disabled",
-            }}
-          />
-        )}
+        <Box
+          component={Link}
+          href={`/products/${product.id}`}
+          sx={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            p: { xs: 1.5, sm: 2.5 },
+            textDecoration: "none",
+          }}
+        >
+          {hasImage ? (
+            <Box
+              component="img"
+              className="product-image"
+              src={image}
+              alt={product.title}
+              loading="lazy"
+              onError={() => setImageFailed(true)}
+              sx={{
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                transition: "transform .35s ease",
+              }}
+            />
+          ) : (
+            <Typography
+              sx={{
+                color: "text.secondary",
+                opacity: 0.65,
+                fontSize: 11,
+              }}
+            >
+              {isFa ? "تصویر موجود نیست" : "No image available"}
+            </Typography>
+          )}
+        </Box>
 
         {/* Discount */}
         {discount > 0 && (
           <Chip
-            label={`${discount.toLocaleString("fa-IR")}٪`}
+            label={`${formatNumber(discount)}٪`}
             size="small"
             sx={{
               position: "absolute",
-              top: 12,
-              left: 12,
-              height: 26,
-              px: 0.5,
+              top: 10,
+              insetInlineStart: 10,
+              height: 25,
               borderRadius: 1.5,
-              bgcolor: "#ef4056",
+              bgcolor: "#EF4056",
               color: "#fff",
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: 800,
+              pointerEvents: "none",
             }}
           />
         )}
@@ -149,8 +161,8 @@ export default function ProductCard({ product }: Props) {
         <Tooltip
           title={
             favorite
-              ? t('removeFavorite')
-              : t('addFavorite')
+              ? t("removeFavorite")
+              : t("addFavorite")
           }
         >
           <IconButton
@@ -159,18 +171,18 @@ export default function ProductCard({ product }: Props) {
             size="small"
             sx={{
               position: "absolute",
-              top: 10,
-              right: 10,
+              top: 9,
+              insetInlineEnd: 9,
               width: 34,
               height: 34,
               bgcolor: "background.paper",
-              border: "1px solid",
-              borderColor: "divider",
               color: favorite ? "error.main" : "text.secondary",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+              border: "1px solid",
+              borderColor: "rgba(0,0,0,0.06)",
+              boxShadow: "0 3px 10px rgba(0,0,0,0.07)",
 
               "&:hover": {
-                bgcolor: "action.hover",
+                bgcolor: "background.paper",
                 color: "error.main",
               },
             }}
@@ -184,28 +196,28 @@ export default function ProductCard({ product }: Props) {
         </Tooltip>
       </Box>
 
-      {/* Product content */}
+      {/* Product Details */}
       <CardContent
         sx={{
-          p: 1.75,
-          pt: 0.5,
+          p: { xs: 1.3, sm: 1.8 },
           display: "flex",
           flexDirection: "column",
           flex: 1,
 
           "&:last-child": {
-            pb: 1.75,
+            pb: { xs: 1.3, sm: 1.8 },
           },
         }}
       >
         {/* Category */}
         <Typography
-          variant="caption"
-          color="text.secondary"
           sx={{
-            mb: 0.75,
-            fontSize: 11,
-            fontWeight: 500,
+            color: "text.secondary",
+            fontSize: { xs: 10, sm: 11 },
+            mb: 0.6,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
           }}
         >
           {product.category}
@@ -216,17 +228,16 @@ export default function ProductCard({ product }: Props) {
           component={Link}
           href={`/products/${product.id}`}
           sx={{
-            minHeight: 48,
+            minHeight: { xs: 38, sm: 44 },
             display: "-webkit-box",
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
             overflow: "hidden",
             color: "text.primary",
             textDecoration: "none",
-            fontSize: 13,
-            lineHeight: 1.9,
-            fontWeight: 600,
-            transition: "color 150ms ease",
+            fontSize: { xs: 11, sm: 13 },
+            lineHeight: 1.8,
+            fontWeight: 700,
 
             "&:hover": {
               color: "primary.main",
@@ -239,128 +250,120 @@ export default function ProductCard({ product }: Props) {
         {/* Rating */}
         <Stack
           direction="row"
+          spacing={0.5}
           sx={{
             alignItems:"center",
-            gap:0.5,
-            mt: 1,
+            mt: 0.8,
             mb: 1.5,
           }}
         >
           <StarRounded
             sx={{
-              color: "#f9a825",
-              fontSize: 18,
+              color: "#F9A825",
+              fontSize: 17,
             }}
           />
 
           <Typography
-            variant="caption"
             sx={{
               color: "text.primary",
               fontWeight: 700,
-              fontSize: 12,
+              fontSize: 11,
             }}
           >
             {product.rating?.toFixed(1) ?? "0"}
           </Typography>
 
           <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ fontSize: 11 }}
+            sx={{
+              color: "text.secondary",
+              fontSize: 10,
+            }}
           >
-            ({formatPrice(reviewCount)} {t('reviews')})
+            ({formatNumber(reviewCount)} {t("reviews")})
           </Typography>
         </Stack>
 
-        {/* Price and cart */}
-        <Stack
-          direction="row"
+        {/* Price - Always Left */}
+        <Box
+          dir="ltr"
           sx={{
-            gap:1,
-            alignItems:"flex-end",
-            justifyContent:"space-between",
             mt: "auto",
-            pt: 1,
+            pt: 1.2,
             borderTop: "1px solid",
             borderColor: "divider",
+            textAlign: "left",
+            alignItems: "flex-start",
+            display: "flex",
+            flexDirection: "column",
           }}
         >
-          <Box
-            sx={{
-              minWidth: 0,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-end",
-              gap: 0.25,
-            }}
-          >
-            {oldPrice !== null && (
-              <Typography
-                variant="caption"
-                color="text.disabled"
-                sx={{
-                  fontSize: 11,
-                  textDecoration: "line-through",
-                }}
-              >
-                {formatPrice(oldPrice)}
-              </Typography>
-            )}
-
+          {oldPrice !== null && (
             <Typography
               sx={{
-                color: "text.primary",
-                fontSize: { xs: 13, sm: 14 },
-                fontWeight: 800,
-                whiteSpace: "nowrap",
+                color: "text.disabled",
+                fontSize: 10,
+                textDecoration: "line-through",
+                mb: 0.4,
+                textAlign: "left",
               }}
             >
-              {formatPrice(product.price)}
-
-              <Typography
-                component="span"
-                sx={{
-                  mr: 0.5,
-                  fontSize: 10,
-                  fontWeight: 500,
-                  color: "text.secondary",
-                }}
-              >
-                {t('currency')}
-              </Typography>
+              {formatNumber(oldPrice)}
             </Typography>
-          </Box>
+          )}
 
-   
-        </Stack>
-
-        {/* Stock status */}
-        {product.stock <= 5 && product.stock > 0 && (
           <Typography
-            variant="caption"
-            color="error.main"
             sx={{
-              mt: 1,
+              color: "text.primary",
+              fontSize: { xs: 12, sm: 14 },
+              fontWeight: 900,
+              whiteSpace: "nowrap",
+              textAlign: "left",
+            }}
+          >
+            {formatNumber(product.price)}
+
+            <Box
+              component="span"
+              sx={{
+                mx: 0.5,
+                fontSize: 10,
+                fontWeight: 500,
+                color: "text.secondary",
+              }}
+            >
+              {t("currency")}
+            </Box>
+          </Typography>
+        </Box>
+
+        {/* Low Stock */}
+        {product.stock > 0 && product.stock <= 5 && (
+          <Typography
+            sx={{
+              mt: 0.8,
+              color: "error.main",
               fontSize: 10,
               fontWeight: 600,
             }}
           >
-           {t("lowStock" ,{count:formatPrice(product.stock)})}
+            {t("lowStock", {
+              count: formatNumber(product.stock),
+            })}
           </Typography>
         )}
 
+        {/* Out of Stock */}
         {product.stock <= 0 && (
           <Typography
-            variant="caption"
-            color="error.main"
             sx={{
-              mt: 1,
+              mt: 0.8,
+              color: "error.main",
               fontSize: 10,
               fontWeight: 600,
             }}
           >
-            {t('outOfStock')}
+            {t("outOfStock")}
           </Typography>
         )}
       </CardContent>

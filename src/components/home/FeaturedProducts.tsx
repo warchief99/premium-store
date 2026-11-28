@@ -1,3 +1,4 @@
+"use client";
 import {
   Container,
   Box,
@@ -7,51 +8,95 @@ import {
   Stack,
 } from "@mui/material";
 
-import { ArrowForwardRounded } from "@mui/icons-material";
+import {
+  ArrowForwardRounded,
+  ArrowBackRounded,
+  
+} from "@mui/icons-material";
 
-import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { useTranslations,useLocale } from "next-intl";
 
-import { products } from "@/data/products";
+import { useGetProductsQuery } from "@/services/productsApi";
 import ProductCard from "@/components/products/ProductCard";
 
-export default async function FeaturedProducts() {
-  const t = await getTranslations("HomePage");
-  const common = await getTranslations("Common");
+export default function FeaturedProducts() {
+  const t = useTranslations("HomePage");
+  const common = useTranslations("Common");
+  const locale =  useLocale();
+
+  const isFa = locale === "fa";
+  const direction = isFa ? "rtl" : "ltr";
+
+  const { data, isLoading, isError } = useGetProductsQuery({
+    limit: 4,
+    skip: 0,
+    sortBy: "popular",
+    order: "desc",
+  });
+  const products = data?.products ?? [];
+  const ArrowIcon = isFa ? ArrowBackRounded : ArrowForwardRounded;
 
   return (
-    <Box sx={{ py: { xs: 7, md: 10 } }}>
+    <Box
+      sx={{
+        py: { xs: 4, sm: 5, md: 6 },
+        bgcolor: "background.default",
+      }}
+    >
       <Container maxWidth="xl">
         <Stack
           direction="row"
-          sx={{ mb: 4,justifyContent:"space-between",alignItems:"flex-end" }}
+          sx={{alignItems:"center",justifyContent:"space-between", mb: { xs: 2.5, md: 3.5 } }}
         >
           <Box>
             <Typography
-              variant="h4"
-              sx={{ fontSize: { xs: 24, md: 32 },fontWeight:900 }}
+              sx={{
+                fontSize: { xs: 18, sm: 21, md: 25 },
+                fontWeight: 900,
+              }}
             >
               {t("featuredProducts")}
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 1 }}>
+            <Typography
+              color="text.secondary"
+              sx={{
+                mt: 0.5,
+                fontSize: { xs: 11, sm: 13 },
+              }}
+            >
               {t("featuredDescription")}
             </Typography>
           </Box>
-
-          <Button
-            href="/products"
-            endIcon={<ArrowForwardRounded />}
-            sx={{ display: { xs: "none", sm: "inline-flex" } }}
-          >
-            {common("viewAll")}
-          </Button>
+          <Link href="/products?sort=popular" style={{ textDecoration: "none" }}>
+            <Button
+              size="small"
+              endIcon={<ArrowIcon />}
+              sx={{
+                fontWeight: 700,
+                fontSize: { xs: 11, sm: 13 },
+                whiteSpace: "nowrap",
+                minWidth: "auto",
+              }}
+            >
+              {common("viewAll")}
+            </Button>
+          </Link>
         </Stack>
 
-        <Grid container spacing={3}>
+        <Grid
+          container
+          spacing={{ xs: 1, sm: 1.5, md: 2 }}
+        >
           {products.map((product) => (
             <Grid
               key={product.id}
-              size={{ xs: 12, sm: 6, md: 3 }}
+              size={{
+                xs: 6,
+                sm: 4,
+                md: 3,
+              }}
             >
               <ProductCard product={product} />
             </Grid>

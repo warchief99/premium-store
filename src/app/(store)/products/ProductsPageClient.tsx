@@ -1,102 +1,148 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { ChangeEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import {
-  Box,
-  Container,
-  Typography,
-  TextField,
-  InputAdornment,
-  MenuItem,
-  Stack,
-  Paper,
-  Grid,
-  Button,
-  Pagination,
-  CircularProgress,
   Alert,
+  Box,
+  Button,
+  Chip,
+  Container,
+  Grid,
+  Pagination,
+  Stack,
+  Typography,
+  Select,
+  MenuItem,
 } from "@mui/material";
 
-import {
-  SearchRounded,
-  TuneRounded,
-  ShoppingBagOutlined,
-} from "@mui/icons-material";
+import { ShoppingBagOutlined } from "@mui/icons-material";
 
 import ProductCard from "@/components/products/ProductCard";
+import ProductCardSkeleton from "@/components/products/ProductCardSkeleton";
 
-import {
-  useGetProductsQuery,
-  type ProductSortFields,
-} from "@/services/productsApi";
+import ProductFilters, {
+  type ProductFiltersValue,
+  type SortOption,
+} from "@/components/products/ProductFilters";
 
+import { useGetProductsQuery } from "@/services/productsApi";
 import { useGetCategoriesQuery } from "@/services/categoriesApi";
 
-type SortOption =
-  | "newest"
-  | "popular"
-  | "cheapest"
-  | "mostExpensive";
-
 const PAGE_SIZE = 12;
+
+const DEFAULT_FILTERS: ProductFiltersValue = {
+  search: "",
+  category: "all",
+  brand: "all",
+  priceRange: [0, 2000],
+  inStock: false,
+  discounted: false,
+  minRating: 0,
+};
+
+const DEFAULT_SORT: SortOption = "newest";
+
+const SORT_OPTIONS: SortOption[] = [
+  "newest",
+  "popular",
+  "cheapest",
+  "mostExpensive",
+  "soldCount",
+  "specialOffer"
+];
+
+function getNumberParam(
+  params: URLSearchParams,
+  key: string,
+  fallback: number
+) {
+  const value = params.get(key);
+
+  if (value === null || value.trim() === "") {
+    return fallback;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function getFiltersFromParams(
+  params: URLSearchParams
+): ProductFiltersValue {
+  const minPrice = Math.max(
+    0,
+    getNumberParam(params, "minPrice", DEFAULT_FILTERS.priceRange[0])
+  );
+
+  const maxPrice = Math.max(
+    minPrice,
+    getNumberParam(params, "maxPrice", DEFAULT_FILTERS.priceRange[1])
+  );
+
+  return {
+    search: params.get("q") ?? "",
+    category: params.get("category") ?? "all",
+    brand: params.get("brand") ?? "all",
+    priceRange: [minPrice, maxPrice],
+    inStock: params.get("stock") === "true",
+    discounted: params.get("discount") === "true",
+    minRating: Math.max(
+      0,
+      getNumberParam(params, "rating", 0)
+    ),
+  };
+}
+
+function getSortFromParams(params: URLSearchParams): SortOption {
+  const value = params.get("sort");
+
+  return SORT_OPTIONS.includes(value as SortOption)
+    ? (value as SortOption)
+    : DEFAULT_SORT;
+}
+
+function getPageFromParams(params: URLSearchParams) {
+  return Math.max(1, Math.floor(getNumberParam(params, "page", 1)));
+}
+
+function getInitialParams(searchParams: URLSearchParams) {
+  return new URLSearchParams(searchParams.toString());
+}
 
 export default function ProductsPageClient() {
   const t = useTranslations("Products");
   const locale = useLocale();
 
-  // Search
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-  // Category
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const initialParams = useMemo(
+    () => getInitialParams(new URLSearchParams(searchParams.toString())),
+    // مقدار اولیه از URL خوانده می‌شود.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
-  // Sort
-  const [sort, setSort] = useState<SortOption>("newest");
+  const [filters, setFilters] = useState<ProductFiltersValue>(() =>
+    getFiltersFromParams(initialParams)
+  );
 
-  // Pagination
-  const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<SortOption>(() =>
+    getSortFromParams(initialParams)
+  );
 
-  // Debounce search
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search.trim());
-      setPage(1);
-    }, 400);
+  const [page, setPage] = useState(() =>
+    getPageFromParams(initialParams)
+  );
 
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  // Sort mapping
-  const sortConfig: Record<
-    SortOption,
-    {
-      sortBy: ProductSortFields;
-      order: "asc" | "desc";
-    }
-  > = {
-    newest: {
-      sortBy: "id",
-      order: "desc",
-    },
-    popular: {
-      sortBy: "rating",
-      order: "desc",
-    },
-    cheapest: {
-      sortBy: "price",
-      order: "asc",
-    },
-    mostExpensive: {
-      sortBy: "price",
-      order: "desc",
-    },
-  };
-
-  // Products API
+  // دریافت همه محصولات از DummyJSON
   const {
     data: productsResponse,
     isLoading,
@@ -104,61 +150,223 @@ export default function ProductsPageClient() {
     isError,
     refetch,
   } = useGetProductsQuery({
-    page,
-    limit: PAGE_SIZE,
-    search: debouncedSearch,
-    sortBy: sortConfig[sort].sortBy,
-    order: sortConfig[sort].order,
-    category:
-      selectedCategory !== "all"
-        ? selectedCategory
-        : undefined,
+    page: 1,
+    limit: 0,
+    search: "",
+    sortBy: "price",
+    order: "asc",
   });
 
-  // Categories API
   const {
     data: categoriesResponse,
-    isLoading: categoriesLoading,
   } = useGetCategoriesQuery();
 
-  // API response
-  const products = productsResponse?.products ?? [];
+  const allProducts = productsResponse?.products ?? [];
+  const categories = categoriesResponse ?? [];
 
-  const totalProducts = productsResponse?.total ?? 0;
+  // برندها از اطلاعات واقعی API
+  const brands = useMemo(() => {
+    return Array.from(
+      new Set(
+        allProducts
+          .map((product) => product.brand)
+          .filter((brand): brand is string => Boolean(brand))
+      )
+    ).sort((a, b) => a.localeCompare(b));
+  }, [allProducts]);
+
+  // فیلتر محصولات
+  const filteredProducts = useMemo(() => {
+    const searchText = filters.search.trim().toLowerCase();
+
+    return allProducts.filter((product) => {
+      const matchesSearch =
+        !searchText ||
+        product.title.toLowerCase().includes(searchText) ||
+        product.description.toLowerCase().includes(searchText) ||
+        product.brand?.toLowerCase().includes(searchText);
+
+      const matchesCategory =
+        filters.category === "all" ||
+        product.category === filters.category;
+
+      const matchesBrand =
+        filters.brand === "all" ||
+        product.brand === filters.brand;
+
+      const matchesPrice =
+        product.price >= filters.priceRange[0] &&
+        product.price <= filters.priceRange[1];
+
+      const matchesStock =
+        !filters.inStock || product.stock > 0;
+
+      const matchesDiscount =
+        !filters.discounted ||
+        product.discountPercentage > 0;
+
+      const matchesRating =
+        product.rating >= filters.minRating;
+
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesBrand &&
+        matchesPrice &&
+        matchesStock &&
+        matchesDiscount &&
+        matchesRating
+      );
+    });
+  }, [allProducts, filters]);
+
+  // مرتب‌سازی جدا از فیلترها
+  const sortedProducts = useMemo(() => {
+    const result = [...filteredProducts];
+
+    switch (sort) {
+      case "newest":
+        return result.sort((a, b) => b.id - a.id);
+
+      case "popular":
+        return result.sort((a, b) => b.rating - a.rating);
+
+      case "cheapest":
+        return result.sort((a, b) => a.price - b.price);
+
+      case "mostExpensive":
+        return result.sort((a, b) => b.price - a.price);
+
+      default:
+        return result;
+    }
+  }, [filteredProducts, sort]);
+
+  // صفحه‌بندی سمت کلاینت
+  const totalProducts = sortedProducts.length;
 
   const totalPages = Math.max(
     1,
     Math.ceil(totalProducts / PAGE_SIZE)
   );
 
-  const categories = categoriesResponse ?? [];
+  const safePage = Math.min(page, totalPages);
 
-  // Format numbers
-  const formatPrice = (price: number) =>
+  const paginatedProducts = sortedProducts.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
+
+  const formatNumber = (value: number) =>
     new Intl.NumberFormat(
       locale === "fa" ? "fa-IR" : "en-US"
-    ).format(price);
+    ).format(value);
 
-  // Search
-  const handleSearch = (value: string) => {
-    setSearch(value);
-  };
+  // ذخیره فیلترها، مرتب‌سازی و صفحه در URL
+  useEffect(() => {
+    const params = new URLSearchParams();
 
-  // Category
-  const handleCategoryChange = (value: string) => {
-    setSelectedCategory(value);
+    if (filters.search.trim()) {
+      params.set("q", filters.search.trim());
+    }
+
+    if (filters.category !== "all") {
+      params.set("category", filters.category);
+    }
+
+    if (filters.brand !== "all") {
+      params.set("brand", filters.brand);
+    }
+
+    if (filters.priceRange[0] !== DEFAULT_FILTERS.priceRange[0]) {
+      params.set("minPrice", String(filters.priceRange[0]));
+    }
+
+    if (filters.priceRange[1] !== DEFAULT_FILTERS.priceRange[1]) {
+      params.set("maxPrice", String(filters.priceRange[1]));
+    }
+
+    if (filters.inStock) {
+      params.set("stock", "true");
+    }
+
+    if (filters.discounted) {
+      params.set("discount", "true");
+    }
+
+    if (filters.minRating > 0) {
+      params.set("rating", String(filters.minRating));
+    }
+
+    if (sort !== DEFAULT_SORT) {
+      params.set("sort", sort);
+    }
+
+    if (safePage > 1) {
+      params.set("page", String(safePage));
+    }
+
+    const queryString = params.toString();
+
+    const nextUrl = queryString
+      ? `${pathname}?${queryString}`
+      : pathname;
+
+    const currentUrl = `${pathname}${
+      searchParams.toString()
+        ? `?${searchParams.toString()}`
+        : ""
+    }`;
+
+    if (nextUrl !== currentUrl) {
+      router.replace(nextUrl, { scroll: false });
+    }
+  }, [
+    filters,
+    sort,
+    safePage,
+    pathname,
+    router,
+    searchParams,
+  ]);
+
+  // پشتیبانی از Back و Forward مرورگر
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+
+      setFilters(getFiltersFromParams(params));
+      setSort(getSortFromParams(params));
+      setPage(getPageFromParams(params));
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
+  const handleFilterChange = (
+    nextFilters: ProductFiltersValue
+  ) => {
+    setFilters(nextFilters);
     setPage(1);
   };
 
-  // Sort
-  const handleSortChange = (value: SortOption) => {
-    setSort(value);
+  const handleSortChange = (nextSort: SortOption) => {
+    setSort(nextSort);
     setPage(1);
   };
 
-  // Pagination
+  const clearFilters = () => {
+    setFilters(DEFAULT_FILTERS);
+    setSort(DEFAULT_SORT);
+    setPage(1);
+  };
+
   const handlePageChange = (
-    _event: React.ChangeEvent<unknown>,
+    _event: ChangeEvent<unknown>,
     value: number
   ) => {
     setPage(value);
@@ -169,36 +377,34 @@ export default function ProductsPageClient() {
     });
   };
 
-  // Clear filters
-  const clearFilters = () => {
-    setSearch("");
-    setDebouncedSearch("");
-    setSelectedCategory("all");
-    setSort("newest");
-    setPage(1);
-  };
-
   const hasFilters =
-    search.trim() !== "" ||
-    selectedCategory !== "all" ||
-    sort !== "newest";
+    filters.search.trim() !== "" ||
+    filters.category !== "all" ||
+    filters.brand !== "all" ||
+    filters.priceRange[0] > DEFAULT_FILTERS.priceRange[0] ||
+    filters.priceRange[1] < DEFAULT_FILTERS.priceRange[1] ||
+    filters.inStock ||
+    filters.discounted ||
+    filters.minRating > 0;
+
+  const selectedCategoryName = categories.find(
+    (category) => category.slug === filters.category
+  )?.name;
 
   return (
     <Box
       sx={{
         minHeight: "70vh",
-        py: { xs: 4, md: 7 },
+        py: { xs: 3, md: 6 },
       }}
     >
       <Container maxWidth="xl">
-
-        {/* Page heading */}
-        <Box sx={{ mb: 4 }}>
+        {/*  title page */}
+        <Box sx={{ mb: { xs: 3, md: 4 } }}>
           <Stack
             direction="row"
-            spacing={1.5}
             sx={{
-              mb: 1,
+              gap: 1.5,
               alignItems: "center",
             }}
           >
@@ -206,7 +412,7 @@ export default function ProductsPageClient() {
               sx={{
                 width: 44,
                 height: 44,
-                borderRadius: 3,
+                borderRadius: 2.5,
                 display: "grid",
                 placeItems: "center",
                 bgcolor: "primary.main",
@@ -221,283 +427,328 @@ export default function ProductsPageClient() {
               <Typography
                 variant="h4"
                 sx={{
-                  fontWeight: 800,
-                  fontSize: {
-                    xs: 25,
-                    md: 34,
-                  },
+                  mb: 1,
+                  fontWeight: 900,
+                  fontSize: { xs: 24, md: 34 },
                 }}
               >
                 {t("title")}
               </Typography>
 
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
+              <Typography variant="body2" color="text.secondary">
                 {t("description")}
               </Typography>
             </Box>
           </Stack>
         </Box>
 
-        {/* Search and filters */}
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 2, md: 2.5 },
-            mb: 4,
-            border: "1px solid",
-            borderColor: "divider",
-            borderRadius: 4,
-            bgcolor: "background.paper",
-          }}
-        >
-          <Grid container spacing={2}>
-
-            {/* Search */}
-            <Grid size={{ xs: 12, md: 5 }}>
-              <TextField
-                fullWidth
-                value={search}
-                onChange={(event) =>
-                  handleSearch(event.target.value)
-                }
-                placeholder={t("searchPlaceholder")}
-                size="medium"
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchRounded color="action" />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-            </Grid>
-
-            {/* Category */}
-            <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
-              <TextField
-                select
-                fullWidth
-                value={selectedCategory}
-                onChange={(event) =>
-                  handleCategoryChange(event.target.value)
-                }
-                label={t("category")}
-                size="medium"
-                disabled={categoriesLoading}
-              >
-                <MenuItem value="all">
-                  {t("allCategories")}
-                </MenuItem>
-
-                {categories.map((category) => (
-                  <MenuItem
-                    key={category.slug}
-                    value={category.slug}
-                  >
-                    {category.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
-
-            {/* Sort */}
-            <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
-              <TextField
-                select
-                fullWidth
-                value={sort}
-                onChange={(event) =>
-                  handleSortChange(
-                    event.target.value as SortOption
-                  )
-                }
-                label={t("sort")}
-                size="medium"
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <TuneRounded color="action" />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              >
-                <MenuItem value="newest">
-                  {t("newest")}
-                </MenuItem>
-
-                <MenuItem value="popular">
-                  {t("popular")}
-                </MenuItem>
-
-                <MenuItem value="cheapest">
-                  {t("cheapest")}
-                </MenuItem>
-
-                <MenuItem value="mostExpensive">
-                  {t("mostExpensive")}
-                </MenuItem>
-              </TextField>
-            </Grid>
-
+        <Grid container spacing={{ xs: 2, md: 3 }}>
+          {/* filters */}
+          <Grid size={{ xs: 12, md: 4, lg: 3 }}>
+            <ProductFilters
+              value={filters}
+              sort={sort}
+              categories={categories}
+              brands={brands}
+              onChange={handleFilterChange}
+              onSortChange={handleSortChange}
+              onClear={clearFilters}
+            />
           </Grid>
-        </Paper>
 
-        {/* Result summary */}
-        <Stack
-          direction="row"
-          sx={{
-            mb: 3,
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 1,
-          }}
-        >
-          <Typography
-            variant="body2"
-            color="text.secondary"
-          >
-            {t("resultsCount", {
-              count: formatPrice(totalProducts),
-            })}
-          </Typography>
-
-          {hasFilters && (
-            <Button
-              size="small"
-              onClick={clearFilters}
-              sx={{ fontWeight: 700 }}
-            >
-              {t("clearFilters")}
-            </Button>
-          )}
-        </Stack>
-
-        {/* Loading */}
-        {(isLoading || isFetching) && (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              py: 5,
-            }}
-          >
-            <CircularProgress />
-          </Box>
-        )}
-
-        {/* Error */}
-        {isError && !isFetching && (
-          <Alert
-            severity="error"
-            action={
-              <Button
-                color="inherit"
-                size="small"
-                onClick={() => refetch()}
-              >
-                {t("retry")}
-              </Button>
-            }
-            sx={{ mb: 3, borderRadius: 3 }}
-          >
-            {t("loadError")}
-          </Alert>
-        )}
-
-        {/* Products */}
-        {!isLoading &&
-          !isError &&
-          products.length > 0 && (
-            <>
-              <Grid
-                container
-                spacing={{ xs: 2, md: 3 }}
-              >
-                {products.map((product) => (
-                  <Grid
-                    key={product.id}
-                    size={{
-                      xs: 6,
-                      sm: 4,
-                      md: 3,
-                    }}
-                  >
-                    <ProductCard product={product} />
-                  </Grid>
-                ))}
-              </Grid>
-
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <Stack
-                  alignItems="center"
-                  sx={{ mt: 5 }}
-                >
-                  <Pagination
-                    count={totalPages}
-                    page={page}
-                    onChange={handlePageChange}
-                    color="primary"
-                    shape="rounded"
-                    size="large"
-                    siblingCount={1}
-                    boundaryCount={1}
-                  />
-                </Stack>
-              )}
-            </>
-          )}
-
-        {/* Empty state */}
-        {!isLoading &&
-          !isFetching &&
-          !isError &&
-          products.length === 0 && (
-            <Paper
-              elevation={0}
+          {/* products */}
+          <Grid size={{ xs: 12, md: 8, lg: 9 }}>
+            {/*  sort */}
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
               sx={{
-                py: 8,
-                px: 3,
-                textAlign: "center",
-                border: "1px dashed",
-                borderColor: "divider",
-                borderRadius: 4,
+                gap: 1.5,
+                mb: 2.5,
+                alignItems: {
+                  xs: "stretch",
+                  sm: "center",
+                },
+                justifyContent: "space-between",
               }}
             >
               <Typography
-                variant="h6"
+                variant="body2"
+                color="text.secondary"
+                sx={{ fontWeight: 600 }}
+              >
+                {t("resultsCount", {
+                  count: formatNumber(totalProducts),
+                })}
+              </Typography>
+
+              <Stack
+                direction="row"
                 sx={{
-                  mb: 1,
-                  fontWeight: 700,
+                  gap: 1,
+                  alignItems: "center",
                 }}
               >
-                {t("noProducts")}
-              </Typography>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ whiteSpace: "nowrap" }}
+                >
+                  {t("sort")}:
+                </Typography>
+                  <Select
+                  labelId="demo-simple-select-label"
+                  id="demo-simple-select"
+                  value={sort}
+                  size="small"
+                  sx={{borderRadius:3}}
+                  onChange={(event) =>
+                    handleSortChange(
+                      event.target.value as SortOption
+                    )
+                  }
+                >
+                  <MenuItem  value="newest">{t("newest")}</MenuItem >
+                  <MenuItem  value="popular">{t("popular")}</MenuItem >
+                  <MenuItem  value="cheapest">{t("cheapest")}</MenuItem >
+                  <MenuItem  value="mostExpensive">
+                    {t("mostExpensive")}
+                  </MenuItem >
+                  <MenuItem  value="soldCount">{t("soldCount")}</MenuItem >
 
-              <Typography
-                color="text.secondary"
-                sx={{ mb: 3 }}
+                </Select>
+              </Stack>
+            </Stack>
+
+            {/*  active filter */}
+            {hasFilters && (
+              <Stack
+                direction="row"
+                sx={{
+                  gap: 1,
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  mb: 2.5,
+                }}
               >
-                {t("noProductsDescription")}
-              </Typography>
+                {filters.search.trim() !== "" && (
+                  <Chip
+                    label={filters.search}
+                    variant="outlined"
+                    onDelete={() =>
+                      handleFilterChange({
+                        ...filters,
+                        search: "",
+                      })
+                    }
+                  />
+                )}
 
-              <Button
-                variant="contained"
-                onClick={clearFilters}
+                {filters.category !== "all" && (
+                  <Chip
+                    label={selectedCategoryName ?? filters.category}
+                    onDelete={() =>
+                      handleFilterChange({
+                        ...filters,
+                        category: "all",
+                      })
+                    }
+                  />
+                )}
+
+                {filters.brand !== "all" && (
+                  <Chip
+                    label={filters.brand}
+                    onDelete={() =>
+                      handleFilterChange({
+                        ...filters,
+                        brand: "all",
+                      })
+                    }
+                  />
+                )}
+
+                {filters.inStock && (
+                  <Chip
+                    label={t("onlyAvailable")}
+                    onDelete={() =>
+                      handleFilterChange({
+                        ...filters,
+                        inStock: false,
+                      })
+                    }
+                  />
+                )}
+
+                {filters.discounted && (
+                  <Chip
+                    label={t("onlyDiscounted")}
+                    onDelete={() =>
+                      handleFilterChange({
+                        ...filters,
+                        discounted: false,
+                      })
+                    }
+                  />
+                )}
+
+                {filters.minRating > 0 && (
+                  <Chip
+                    label={`${filters.minRating}+`}
+                    onDelete={() =>
+                      handleFilterChange({
+                        ...filters,
+                        minRating: 0,
+                      })
+                    }
+                  />
+                )}
+
+                {(filters.priceRange[0] > 0 ||
+                  filters.priceRange[1] < 2000) && (
+                  <Chip
+                    label={`${filters.priceRange[0]} - ${filters.priceRange[1]}`}
+                    onDelete={() =>
+                      handleFilterChange({
+                        ...filters,
+                        priceRange: [0, 2000],
+                      })
+                    }
+                  />
+                )}
+
+                <Button
+                  size="small"
+                  onClick={clearFilters}
+                  sx={{ fontWeight: 700 }}
+                >
+                  {t("clearFilters")}
+                </Button>
+              </Stack>
+            )}
+
+            {/* Skeleton */}
+            {(isLoading || isFetching) && (
+              <Grid
+                container
+                spacing={{ xs: 1.5, sm: 2, md: 2.5 }}
               >
-                {t("clearFilters")}
-              </Button>
-            </Paper>
-          )}
+                {Array.from({ length: 12 }).map((_, index) => (
+                  <Grid
+                    key={`product-skeleton-${index}`}
+                    size={{
+                      xs: 12,
+                      sm: 6,
+                      lg: 4,
+                      xl: 3,
+                    }}
+                  >
+                    <ProductCardSkeleton />
+                  </Grid>
+                ))}
+              </Grid>
+            )}
 
+            {/* error */}
+            {isError && !isFetching && (
+              <Alert
+                severity="error"
+                action={
+                  <Button
+                    color="inherit"
+                    size="small"
+                    onClick={() => refetch()}
+                  >
+                    {t("retry")}
+                  </Button>
+                }
+                sx={{ borderRadius: 3, mb: 3 }}
+              >
+                {t("loadError")}
+              </Alert>
+            )}
+
+            {/*  products */}
+            {!isFetching && !isError && paginatedProducts.length > 0 && (
+              <>
+                <Grid
+                  container
+                  spacing={{ xs: 1.5, sm: 2, md: 2.5 }}
+                >
+                  {paginatedProducts.map((product) => (
+                    <Grid
+                      key={product.id}
+                      size={{
+                        xs: 12,
+                        sm: 6,
+                        lg: 4,
+                        xl: 3,
+                      }}
+                    >
+                      <ProductCard product={product} />
+                    </Grid>
+                  ))}
+                </Grid>
+
+                {totalPages > 1 && (
+                  <Stack
+                    sx={{
+                      mt: 5,
+                      alignItems: "center",
+                    }}
+                  >
+                    <Pagination
+                      count={totalPages}
+                      page={safePage}
+                      onChange={handlePageChange}
+                      color="primary"
+                      shape="rounded"
+                      size="large"
+                      siblingCount={1}
+                      boundaryCount={1}
+                    />
+                  </Stack>
+                )}
+              </>
+            )}
+
+            {/* حالت بدون محصول */}
+            {!isFetching &&
+              !isError &&
+              paginatedProducts.length === 0 && (
+                <Box
+                  sx={{
+                    textAlign: "center",
+                    py: 8,
+                  }}
+                >
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 800,
+                      mb: 1,
+                    }}
+                  >
+                    {t("noProducts")}
+                  </Typography>
+
+                  <Typography
+                    color="text.secondary"
+                    sx={{ mb: 3 }}
+                  >
+                    {t("noProductsDescription")}
+                  </Typography>
+
+                  <Button
+                    variant="contained"
+                    onClick={clearFilters}
+                    sx={{ borderRadius: 2 }}
+                  >
+                    {t("clearFilters")}
+                  </Button>
+                </Box>
+              )}
+          </Grid>
+        </Grid>
       </Container>
     </Box>
   );

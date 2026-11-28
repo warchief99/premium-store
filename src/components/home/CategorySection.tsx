@@ -1,3 +1,4 @@
+
 import {
   Box,
   Container,
@@ -6,82 +7,108 @@ import {
   Typography,
 } from "@mui/material";
 
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 const categories = [
-  { id: 1, icon: "🎧", title: "Electronics", color: "#EDE9FE" },
-  { id: 2, icon: "👕", title: "Fashion", color: "#FCE7F3" },
-  { id: 3, icon: "🏠", title: "Home", color: "#DCFCE7" },
-  { id: 4, icon: "⌚", title: "Accessories", color: "#FEF3C7" },
+  { id: 1, icon: "🎧", title: "Electronics", color: "#EDE9FE", href: "/products?category=electronics" },
+  { id: 2, icon: "👕", title: "Fashion", color: "#FCE7F3", href: "/products?category=fashion" },
+  { id: 3, icon: "🏠", title: "Home", color: "#DCFCE7", href: "/products?category=home" },
+  { id: 4, icon: "⌚", title: "Accessories", color: "#FEF3C7", href: "/products?category=accessories" },
 ];
 
 export default async function CategorySection() {
   const t = await getTranslations("HomePage");
 
   return (
-    <Box sx={{ py: { xs: 7, md: 9 } }}>
+    <Box sx={{ py: { xs: 4, sm: 5, md: 6 } }}>
       <Container maxWidth="xl">
-        <Typography
-          variant="h4"
-          sx={{ fontSize: { xs: 24, md: 32 },fontWeight:900,textAlign:"center" }}
-        >
-          {t("categoriesTitle")}
-        </Typography>
+        <Box sx={{ textAlign: "center", mb: { xs: 3, md: 4 } }}>
+          <Typography
+            sx={{
+              fontSize: { xs: 19, sm: 22, md: 25 },
+              fontWeight: 900,
+            }}
+          >
+            {t("categoriesTitle")}
+          </Typography>
 
-        <Typography
-          color="text.secondary"
-          sx={{ mt: 1, mb: 5,textAlign:"center" }}
-        >
-          {t("categoriesDescription")}
-        </Typography>
+          <Typography
+            color="text.secondary"
+            sx={{
+              mt: 1,
+              fontSize: { xs: 12, sm: 13, md: 14 },
+            }}
+          >
+            {t("categoriesDescription")}
+          </Typography>
+        </Box>
 
-        <Grid container spacing={2.5}>
-          {categories.map((category) => (
-            <Grid
-              key={category.id}
-              size={{ xs: 6, sm: 3 }}
+        <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }}>
+         
+        {categories.map((category) => (
+          <Grid key={category.id} size={{ xs: 6, sm: 3 }}>
+            <Link
+              href={category.href}
+              style={{
+                display: "block",
+                color: "inherit",
+                textDecoration: "none",
+              }}
             >
               <Paper
                 elevation={0}
                 sx={{
-                  p: 3,
-                  textAlign: "center",
+                  display: "flex",
+                  flexDirection: { xs: "row", sm: "column" },
+                  alignItems: "center",
+                  justifyContent: { xs: "flex-start", sm: "center" },
+                  gap: { xs: 1.5, sm: 1.5 },
+                  p: { xs: 1.5, sm: 2.5, md: 3 },
+                  minHeight: { xs: 82, sm: 145, md: 165 },
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 4,
-                  textDecoration: "none",
+                  borderRadius: 2.5,
                   color: "inherit",
                   transition: "all .2s ease",
-                  cursor: "pointer",
                   "&:hover": {
-                    transform: "translateY(-5px)",
                     borderColor: "primary.main",
+                    bgcolor: "action.hover",
+                    transform: "translateY(-3px)",
+                    boxShadow: "0 6px 18px rgba(0,0,0,.06)",
                   },
                 }}
               >
                 <Box
                   sx={{
-                    width: 76,
-                    height: 76,
-                    borderRadius: 3,
+                    width: { xs: 48, sm: 72, md: 82 },
+                    height: { xs: 48, sm: 72, md: 82 },
+                    flexShrink: 0,
+                    borderRadius: "50%",
                     bgcolor: category.color,
                     display: "grid",
                     placeItems: "center",
-                    mx: "auto",
-                    mb: 2,
                   }}
                 >
-                  <Typography sx={{fontSize:36}}>
+                  <Typography sx={{ fontSize: { xs: 23, sm: 32, md: 38 } }}>
                     {category.icon}
                   </Typography>
                 </Box>
 
-                <Typography sx={{fontWeight:800}}>
-                  {category.title}
+                <Typography
+                  sx={{
+                    fontWeight: 800,
+                    fontSize: { xs: 12, sm: 14, md: 15 },
+                    textAlign: "center",
+                  }}
+                >
+                  {t(`categoryNames.${category.title}`)}
                 </Typography>
               </Paper>
-            </Grid>
-          ))}
+            </Link>
+          </Grid>
+        ))}
+
         </Grid>
       </Container>
     </Box>

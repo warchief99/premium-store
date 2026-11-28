@@ -1,8 +1,8 @@
+
 import {
   Box,
   Container,
   Grid,
-  Paper,
   Typography,
 } from "@mui/material";
 
@@ -10,84 +10,112 @@ import {
   LocalShippingOutlined,
   VerifiedUserOutlined,
   SupportAgentOutlined,
-  ReplayRounded,
+  ReplayOutlined,
 } from "@mui/icons-material";
+
+import { getTranslations } from "next-intl/server";
 
 const benefits = [
   {
-    icon: <LocalShippingOutlined />,
-    title: "ارسال سریع",
-    description: "تحویل سفارش در کوتاه‌ترین زمان",
+    id: 1,
+    icon: LocalShippingOutlined,
+    title: "benefits.shipping.title",
+    description: "benefits.shipping.description",
   },
   {
-    icon: <VerifiedUserOutlined />,
-    title: "خرید مطمئن",
-    description: "ضمانت اصالت و کیفیت محصولات",
+    id: 2,
+    icon: VerifiedUserOutlined,
+    title: "benefits.original.title",
+    description: "benefits.original.description",
   },
   {
-    icon: <SupportAgentOutlined />,
-    title: "پشتیبانی",
-    description: "همراه شما در تمام مراحل خرید",
+    id: 3,
+    icon: SupportAgentOutlined,
+    title: "benefits.support.title",
+    description: "benefits.support.description",
   },
   {
-    icon: <ReplayRounded />,
-    title: "بازگشت آسان",
-    description: "امکان بازگشت کالا طبق شرایط فروشگاه",
+    id: 4,
+    icon: ReplayOutlined,
+    title: "benefits.return.title",
+    description: "benefits.return.description",
   },
 ];
 
-export default function BenefitsSection() {
+export default async function BenefitsSection() {
+  const t = await getTranslations("HomePage");
+
   return (
-    <Box sx={{ py: 5 }}>
+    <Box sx={{ py: { xs: 4, md: 5 } }}>
       <Container maxWidth="xl">
-        <Grid container spacing={2}>
-          {benefits.map((item) => (
-            <Grid key={item.title} size={{ xs: 6, md: 3 }}>
-              <Paper
-                elevation={0}
-                sx={{
-                  p: { xs: 2, md: 3 },
-                  height: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 2,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  borderRadius: 3,
-                }}
+        <Grid
+          container
+          spacing={{ xs: 1, sm: 2 }}
+          sx={{
+            p: { xs: 1.5, sm: 2.5, md: 3 },
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: 3,
+          }}
+        >
+          {benefits.map((benefit) => {
+            const Icon = benefit.icon;
+
+            return (
+              <Grid
+                key={benefit.id}
+                size={{ xs: 6, md: 3 }}
               >
                 <Box
                   sx={{
-                    width: 48,
-                    height: 48,
-                    flexShrink: 0,
-                    display: "grid",
-                    placeItems: "center",
-                    borderRadius: 2.5,
-                    bgcolor: "primary.main",
-                    color: "white",
-                    "& svg": { fontSize: 25 },
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: { xs: "column", sm: "row" },
+                    alignItems: "center",
+                    textAlign: { xs: "center", sm: "start" },
+                    gap: { xs: 1, sm: 1.5 },
+                    p: { xs: 1, sm: 1.5 },
                   }}
                 >
-                  {item.icon}
-                </Box>
-
-                <Box>
-                  <Typography sx={{fontWeight:800}}>
-                    {item.title}
-                  </Typography>
-
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    sx={{ display: "block", mt: 0.5, lineHeight: 1.8 }}
+                  <Box
+                    sx={{
+                      width: { xs: 42, sm: 50 },
+                      height: { xs: 42, sm: 50 },
+                      flexShrink: 0,
+                      display: "grid",
+                      placeItems: "center",
+                      borderRadius: 2,
+                      bgcolor: "action.hover",
+                      color: "primary.main",
+                    }}
                   >
-                    {item.description}
-                  </Typography>
+                    <Icon sx={{ fontSize: { xs: 23, sm: 27 } }} />
+                  </Box>
+
+                  <Box>
+                    <Typography
+                    sx={{
+                      fontWeight:800,
+                      fontSize:{ xs: 11, sm: 13, md: 14 } }}
+                    >
+                      {t(benefit.title)}
+                    </Typography>
+
+                    <Typography
+                      color="text.secondary"
+                      sx={{
+                        mt: 0.5,
+                        fontSize: { xs: 10, sm: 11, md: 12 },
+                        lineHeight: 1.8,
+                      }}
+                    >
+                      {t(benefit.description)}
+                    </Typography>
+                  </Box>
                 </Box>
-              </Paper>
-            </Grid>
-          ))}
+              </Grid>
+            );
+          })}
         </Grid>
       </Container>
     </Box>

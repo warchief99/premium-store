@@ -1,4 +1,13 @@
-* {
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -123,5 +132,24 @@ img {
   .store-section-title {
     font-size: 1rem;
     margin-bottom: 12px;
+  }
+}
+body {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+@media (max-width: 899px) {
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  img {
+    max-width: 100%;
   }
 }

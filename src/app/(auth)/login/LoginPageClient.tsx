@@ -2,7 +2,8 @@
 "use client";
 
 import { useEffect ,useState, type FormEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+
 
 import {
   Box,
@@ -23,12 +24,14 @@ import {
   ArrowBackOutlined,
   EditOutlined,
   LockOutlined,
+  ArrowForwardOutlined
 } from "@mui/icons-material";
-
 type LoginStep = "identifier" | "otp";
 
 export default function LoginPageClient() {
   const t = useTranslations("loginPage");
+  const locale = useLocale();
+  const isRTL = locale === "fa";
 
   const [step, setStep] = useState<LoginStep>("identifier");
   const [identifier, setIdentifier] = useState("");
@@ -207,14 +210,18 @@ export default function LoginPageClient() {
                   error={Boolean(error)}
                   helperText={error || " "}
                   autoComplete="username"
-                  inputProps={{ dir: "auto" }}
-                  InputProps={{
-                    startAdornment: (
+                    slotProps={{
+                    input:{ 
+                      dir: "auto",
+                      startAdornment: (
                       <InputAdornment position="start">
                         <PhoneAndroidOutlined color="action" />
                       </InputAdornment>
-                    ),
-                  }}
+                      ),
+                     }
+
+                    }}
+
                   sx={{
                     "& .MuiOutlinedInput-root": {
                       borderRadius: 1.5,
@@ -227,7 +234,7 @@ export default function LoginPageClient() {
                   type="submit"
                   variant="contained"
                   disabled={!identifier.trim() || loading}
-                  endIcon={<ArrowBackOutlined />}
+                  endIcon={isRTL ? <ArrowBackOutlined />:<ArrowForwardOutlined />}
                   sx={{
                     mt: 1,
                     py: 1.4,
@@ -297,24 +304,29 @@ export default function LoginPageClient() {
                   placeholder="------"
                   error={Boolean(error)}
                   helperText={error || " "}
-                  inputProps={{
-                    maxLength: 6,
-                    inputMode: "numeric",
-                    autoComplete: "one-time-code",
-                    dir: "ltr",
-                    style: {
-                      textAlign: "center",
-                      letterSpacing: "12px",
-                      fontSize: "22px",
-                      fontWeight: 700,
-                    },
+                  slotProps={{
+                    input:{
+                      maxLength: 6,
+                      inputMode: "numeric",
+                      autoComplete: "one-time-code",
+                      dir: "ltr",
+                      style: {
+                        textAlign: "center",
+                        letterSpacing: "12px",
+                        fontSize: "22px",
+                        fontWeight: 700,
+                      },
+                    }
+                  
                   }}
-                  InputProps={{
-                    startAdornment: (
+                  slotProps={{
+                    input:{
+                      startAdornment: (
                       <InputAdornment position="start">
                         <LockOutlined color="action" />
                       </InputAdornment>
                     ),
+                    }
                   }}
                   sx={{
                     "& .MuiOutlinedInput-root": {

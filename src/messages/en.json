@@ -27,22 +27,75 @@
     "terms": "Terms and Conditions",
     "privacy": "Privacy Policy"
   },
+ 
   "HomePage": {
-    "title": "Welcome to our store",
-    "description": "A different online shopping experience",
-    "heroTitle": "Shop Smarter, Experience Better",
-    "heroDescription": "Discover the latest products with the best quality and prices.",
-    "shopNow": "Explore Products",
+    "hero": {
+      "badge": "NOVA Special Offers",
+      "title": "A Better Way to Shop Online",
+      "description": "Discover the latest products, explore great choices, and enjoy an easy and reliable shopping experience with NOVA.",
+      "shopButton": "Explore Products",
+      "exploreButton": "Explore Store"
+    },
+    "categoriesTitle": "Shop by Category",
+    "categoriesDescription": "Find exactly what you are looking for",
+    "categoryNames": {
+      "Electronics": "Electronics",
+      "Fashion": "Fashion & Clothing",
+      "Home": "Home & Kitchen",
+      "Accessories": "Accessories"
+    },
+    "flashSale": {
+      "title": "Special Offers",
+      "description": "Explore our selected products",
+      "viewAll": "View All"
+    },
     "featuredProducts": "Featured Products",
-    "featuredDescription": "Our selection of popular and best-selling products",
-    "categoriesTitle": "Product Categories",
-    "categoriesDescription": "Find your favorite products more easily",
-    "whyUs": "Why Choose Us?",
-    "newsletter": "Subscribe to Our Newsletter",
-    "newsletterDescription": "Stay updated with our latest products and offers",
-    "emailPlaceholder": "Your email address",
-    "subscribe": "Subscribe"
+    "featuredDescription": "Products selected for you",
+    "promos": {
+      "first": {
+        "title": "Technology at Your Fingertips",
+        "description": "Discover the latest digital products",
+        "button": "Explore Products"
+      },
+      "second": {
+        "title": "Create Your Own Style",
+        "description": "Unique choices for every taste",
+        "button": "Shop Now"
+      }
+    },
+    "bestSelling": {
+      "title": "Best Selling Products",
+      "description": "Our most popular products",
+      "viewAll": "View All"
+    },
+    "benefits": {
+      "shipping": {
+        "title": "Fast Delivery",
+        "description": "Get your orders delivered quickly"
+      },
+      "original": {
+        "title": "Authentic Products",
+        "description": "Shop with confidence and peace of mind"
+      },
+      "support": {
+        "title": "Customer Support",
+        "description": "We are here to help you every step"
+      },
+      "return": {
+        "title": "Easy Returns",
+        "description": "Enjoy a worry-free shopping experience"
+      }
+    },
+    "newsletter": {
+      "title": "Stay Updated with Special Offers!",
+      "description": "Subscribe with your email to receive updates about new products and exclusive offers.",
+      "placeholder": "Your email address",
+      "button": "Subscribe",
+      "invalidEmail": "Please enter a valid email address.",
+      "success": "Your email has been submitted successfully."
+    }
   },
+
   "Auth": {
     "loginTitle": "Sign In",
     "registerTitle": "Create an Account",
@@ -63,12 +116,11 @@
     "filter": "Filter Products",
     "sort": "Sort By",
     "price": "Price",
-    "minPrice": "Minimum Price",
-    "maxPrice": "Maximum Price",
     "newest": "Newest",
     "popular": "Most Popular",
     "cheapest": "Price: Low to High",
     "mostExpensive": "Price: High to Low",
+    "soldCount":"Best Selling",
     "addToCart": "Add to Cart",
     "details": "View Details",
     "outOfStock": "Out of Stock",
@@ -87,7 +139,21 @@
     "discount": "Special discount",
     "quantity": "Quantity",
     "addedToCart": "Added to cart",
-    "backToProducts": "Back to products"
+    "backToProducts": "Back to products",
+    "filters": "Filters",
+    "searchLabel": "Search products",
+    "brand": "Brand",
+    "allBrands": "All brands",
+    "priceRange": "Price range",
+    "minPrice": "Min price",
+    "maxPrice": "Max price",
+    "availability": "Availability",
+    "onlyAvailable": "In stock only",
+    "onlyDiscounted": "Discounted products only",
+    "minimumRating": "Minimum rating",
+    "allRatings": "All ratings",
+    "starsAndUp": "stars and up",
+    "showResults": "Show products"
   },  
   "ProductCard": {
     "addFavorite": "Add to favorites",
@@ -264,7 +330,10 @@
     "number":"Number",
     "refresh": "Refresh",
     "retry": "Retry",
-    "loadError": "Failed to load Products."
+    "loadError": "Failed to load Products.",
+    "filters":"Filters",
+    "showResults":"Show Results"
+
   },
    
   "ordersPage": {

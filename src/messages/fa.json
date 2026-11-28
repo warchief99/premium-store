@@ -28,22 +28,76 @@
     "terms": "شرایط و قوانین"
 
   },
+ 
   "HomePage": {
-    "title": "به فروشگاه ما خوش آمدید",
-    "description": "تجربه‌ای متفاوت از خرید آنلاین",
-    "heroTitle": "خریدی هوشمندانه، تجربه‌ای متفاوت",
-    "heroDescription": "جدیدترین محصولات را با بهترین کیفیت و قیمت تجربه کنید.",
-    "shopNow": "مشاهده محصولات",
-    "featuredProducts": "محصولات ویژه",
-    "featuredDescription": "منتخب محصولات محبوب و پرفروش ما",
-    "categoriesTitle": "دسته‌بندی محصولات",
-    "categoriesDescription": "محصولات مورد علاقه‌تان را راحت‌تر پیدا کنید",
-    "whyUs": "چرا فروشگاه ما؟",
-    "newsletter": "عضویت در خبرنامه",
-    "newsletterDescription": "از جدیدترین محصولات و تخفیف‌ها باخبر شوید",
-    "emailPlaceholder": "آدرس ایمیل شما",
-    "subscribe": "عضویت"
+    "hero": {
+      "badge": "پیشنهادهای ویژه NOVA",
+      "title": "تجربه‌ای متفاوت از خرید آنلاین",
+      "description": "جدیدترین محصولات، بهترین انتخاب‌ها و تجربه خریدی آسان و مطمئن را در فروشگاه NOVA تجربه کنید.",
+      "shopButton": "مشاهده محصولات",
+      "exploreButton": "کاوش در فروشگاه"
+    },
+    "categoriesTitle": "خرید بر اساس دسته‌بندی",
+    "categoriesDescription": "محصول موردنظرت را سریع‌تر پیدا کن",
+    "categoryNames": {
+      "Electronics": "کالای دیجیتال",
+      "Fashion": "مد و پوشاک",
+      "Home": "خانه و آشپزخانه",
+      "Accessories": "اکسسوری"
+    },
+    "flashSale": {
+      "title": "پیشنهادهای ویژه",
+      "description": "محصولات منتخب فروشگاه را مشاهده کنید",
+      "viewAll": "مشاهده همه"
+    },
+    "featuredProducts": "محصولات منتخب",
+    "featuredDescription": "محصولاتی که برای شما انتخاب کرده‌ایم",
+    "promos": {
+      "first": {
+        "title": "دنیای فناوری در دستان شما",
+        "description": "جدیدترین محصولات دیجیتال را کشف کنید",
+        "button": "مشاهده محصولات"
+      },
+      "second": {
+        "title": "استایل خودت را بساز",
+        "description": "انتخاب‌هایی خاص برای سلیقه‌های خاص",
+        "button": "خرید کنید"
+      }
+    },
+    "bestSelling": {
+      "title": "پرفروش‌ترین محصولات",
+      "description": "محصولات محبوب و پرطرفدار فروشگاه",
+      "viewAll": "مشاهده همه"
+    },
+    "benefits": {
+      "shipping": {
+        "title": "ارسال سریع",
+        "description": "تحویل سفارش در کوتاه‌ترین زمان"
+      },
+      "original": {
+        "title": "ضمانت اصالت کالا",
+        "description": "خریدی مطمئن با محصولات اصل"
+      },
+      "support": {
+        "title": "پشتیبانی مشتریان",
+        "description": "همراه شما در تمام مراحل خرید"
+      },
+      "return": {
+        "title": "امکان بازگشت کالا",
+        "description": "خرید با خیال آسوده و مطمئن"
+      }
+    },
+    "newsletter": {
+      "title": "از پیشنهادهای ویژه باخبر شو!",
+      "description": "ایمیلت را ثبت کن تا از جدیدترین محصولات و پیشنهادهای فروشگاه مطلع شوی.",
+      "placeholder": "آدرس ایمیل شما",
+      "button": "عضویت",
+      "invalidEmail": "لطفاً یک آدرس ایمیل معتبر وارد کنید.",
+      "success": "ایمیل شما با موفقیت ثبت شد."
+    }
   },
+
+
   "Auth": {
     "loginTitle": "ورود به حساب کاربری",
     "registerTitle": "ایجاد حساب کاربری",
@@ -64,12 +118,11 @@
     "filter": "فیلتر محصولات",
     "sort": "مرتب‌سازی",
     "price": "قیمت",
-    "minPrice": "حداقل قیمت",
-    "maxPrice": "حداکثر قیمت",
     "newest": "جدیدترین",
     "popular": "محبوب‌ترین",
     "cheapest": "ارزان‌ترین",
     "mostExpensive": "گران‌ترین",
+    "soldCount": "پرفروش ترین",
     "addToCart": "افزودن به سبد خرید",
     "details": "مشاهده جزئیات",
     "outOfStock": "ناموجود",
@@ -88,7 +141,21 @@
     "discount": "تخفیف ویژه",
     "quantity": "تعداد",
     "addedToCart": "به سبد خرید اضافه شد",
-    "backToProducts": "بازگشت به محصولات"
+    "backToProducts": "بازگشت به محصولات",
+    "filters": "فیلترها",
+    "searchLabel": "جستجو در محصولات",
+    "brand": "برند",
+    "allBrands": "همه برندها",
+    "priceRange": "محدوده قیمت",
+    "minPrice": "از قیمت",
+    "maxPrice": "تا قیمت",
+    "availability": "وضعیت کالا",
+    "onlyAvailable": "فقط کالاهای موجود",
+    "onlyDiscounted": "فقط کالاهای تخفیف‌دار",
+    "minimumRating": "حداقل امتیاز",
+    "allRatings": "همه امتیازها",
+    "starsAndUp": "ستاره و بالاتر",
+    "showResults": "مشاهده محصولات"
   },
   "ProductCard": {
     "addFavorite": "افزودن به علاقه‌مندی‌ها",
